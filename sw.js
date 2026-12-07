@@ -1,5 +1,5 @@
 // Offline cache for the app shell. Bump CACHE when shipping changes.
-const CACHE = 'dozi-v27';
+const CACHE = 'dozi-v28';
 const ASSETS = [
   './',
   'index.html',

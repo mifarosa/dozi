@@ -45,9 +45,11 @@ test('the ask time stays between 08:00 and 22:00', () => {
   assert.deepEqual(learnedAsk(med([take(-2, 23, 30), take(-1, 23, 50)]), at(0, 22, 0)), { time: '22:00' });
 });
 
-test('a reminder time close to the ask time already does the asking', () => {
-  assert.equal(learnedAsk(med([take(-2, 8, 5), take(-1, 8, 10)], { times: ['08:00'] }), at(0, 9)), null);
-  assert.deepEqual(learnedAsk(med([take(-2, 14, 0), take(-1, 14, 0)], { times: ['08:00'] }), at(0, 15)), { time: '14:00' });
+test('a medicine that already has reminder times is never asked about', () => {
+  const log = [take(-2, 14, 0), take(-1, 14, 0)];
+  assert.equal(learnedAsk(med(log, { times: ['08:00'] }), at(0, 15)), null, 'even when the doses fall far from its reminder times');
+  assert.equal(learnedAsk(med(log, { times: ['14:00', '20:00'] }), at(0, 15)), null);
+  assert.deepEqual(learnedAsk(med(log, { times: [] }), at(0, 15)), { time: '14:00' });
 });
 
 test('a shelved medicine or an empty box is never asked about', () => {
