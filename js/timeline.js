@@ -79,3 +79,60 @@ export function assignLanes(items, minGap) {
 }
 
 export const hasMarks = (rows) => rows.some((r) => r.items.length > 0);
+
+// ---- line chart: days across, time of day down (early at the top) ----
+
+// The vertical range: the taken and planned times with some air, whole hours, at least 6 hours tall, so
+// two doses 30 minutes apart are far enough apart to see. Returns { from, to, step } in minutes.
+export function timeAxis(rows) {
+  const all = rows.flatMap((r) => [...r.items.map((i) => i.minutes), ...r.planned]);
+  if (!all.length) return { from: 6 * 60, to: 22 * 60, step: 180 };
+  let from = Math.floor((Math.min(...all) - 45) / 60) * 60;
+  let to = Math.ceil((Math.max(...all) + 45) / 60) * 60;
+  from = Math.max(0, from);
+  to = Math.min(1440, to);
+  if (to - from < 360) {
+    const mid = (from + to) / 2;
+    from = Math.max(0, Math.round((mid - 180) / 60) * 60);
+    to = Math.min(1440, from + 360);
+    from = Math.max(0, to - 360);
+  }
+  const span = to - from;
+  const step = span <= 480 ? 60 : span <= 960 ? 120 : 180;
+  // Start and end on a multiple of the step, so the labels read 06, 08, 10 ... and not 07, 09, 11.
+  return { from: Math.floor(from / step) * step, to: Math.min(1440, Math.ceil(to / step) * step), step };
+}
+
+// Which dose of the day a time belongs to ("the morning one", "the evening one"): times are cut into
+// groups wherever two taken times are at least `gap` minutes apart, over the whole period.
+export function slotOf(rows, gap = 120) {
+  const all = rows.flatMap((r) => r.items.map((i) => i.minutes)).sort((a, b) => a - b);
+  const cuts = [];
+  for (let i = 1; i < all.length; i++) if (all[i] - all[i - 1] >= gap) cuts.push((all[i] + all[i - 1]) / 2);
+  return { count: cuts.length + 1, of: (minutes) => cuts.filter((c) => minutes > c).length };
+}
+
+// The lines to draw: one series per dose slot, split into runs of consecutive days (a day without that
+// dose ends the run, so a missed dose is a gap, not a slope). Further doses in the same slot on one day
+// are `extra` and drawn as points only. Too many slots (more than 4) means no lines: just points.
+export function lineSeries(rows, gap = 120) {
+  const slots = slotOf(rows, gap);
+  if (slots.count > 4) return { runs: [], extra: rows.flatMap((r, col) => r.items.map((item) => ({ col, item }))) };
+  const runs = [];
+  const extra = [];
+  for (let s = 0; s < slots.count; s++) {
+    let run = [];
+    rows.forEach((r, col) => {
+      const mine = r.items.filter((i) => slots.of(i.minutes) === s);
+      if (!mine.length) {
+        if (run.length) runs.push(run);
+        run = [];
+        return;
+      }
+      run.push({ col, item: mine[0] });
+      mine.slice(1).forEach((item) => extra.push({ col, item }));
+    });
+    if (run.length) runs.push(run);
+  }
+  return { runs, extra };
+}

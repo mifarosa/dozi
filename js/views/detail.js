@@ -30,7 +30,7 @@ function takenChartHtml(m) {
   return `<section class="card chart-card">
       <h2 class="section-title">${t('detail.chartTitle')}</h2>
       ${timeChartHtml({
-    rows, todayKey: dayKey(now), kinds: ['med'], planned: m.times.length > 0, label: t('detail.chartLabel', { name: m.name }),
+    rows, todayKey: dayKey(now), kinds: ['med'], planned: m.times.length > 0, lines: true, label: t('detail.chartLabel', { name: m.name }),
   })}
     </section>`;
 }
