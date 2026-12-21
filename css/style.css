@@ -521,14 +521,17 @@ input[type="time"]::-webkit-date-and-time-value {
 .tc { width: 100%; height: auto; display: block; }
 .tc-grid { stroke: var(--line); stroke-width: 1; }
 .tc-axis { fill: var(--muted); font-size: 9px; }
-.tc-day { fill: var(--muted); font-size: 10px; text-anchor: end; }
-.tc-row { cursor: pointer; outline: none; }
-.tc-row.is-today .tc-day { fill: var(--text); font-weight: 700; }
-.tc-band { fill: var(--pill-empty); opacity: 0.35; }
+.tc-day { fill: var(--muted); font-size: 10px; text-anchor: middle; }
+.tc-wd { fill: var(--muted); font-size: 8px; text-anchor: middle; }
+.tc-col { cursor: pointer; outline: none; }
+.tc-col.is-today .tc-day { fill: var(--text); font-weight: 700; }
 .tc-hit { fill: transparent; }
-.tc-row.sel .tc-hit { fill: color-mix(in srgb, var(--brand) 16%, transparent); }
-.tc-row:focus-visible .tc-hit { stroke: var(--text); stroke-width: 2; }
-.tc-plan { stroke: var(--muted); stroke-width: 1; opacity: 0.6; }
+.tc-col.sel .tc-hit { fill: color-mix(in srgb, var(--brand) 16%, transparent); }
+.tc-col:focus-visible .tc-hit { stroke: var(--text); stroke-width: 2; }
+/* The reminder time: a soft band (one hour either side) and a dashed guide. */
+.tc-band { fill: var(--brand); opacity: 0.1; }
+.tc-plan { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.8; }
+.tc-line { fill: none; stroke: var(--kind-med); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; opacity: 0.7; }
 /* A 2px ring in the surface color keeps overlapping marks apart. */
 .tc-mark { stroke: var(--card); stroke-width: 2; paint-order: stroke; stroke-linejoin: round; }
 .tc-med { fill: var(--kind-med); }

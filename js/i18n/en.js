@@ -125,7 +125,7 @@ export default {
   'cal.week': 'Week',
   'cal.chartTitle': 'Time chart',
   'cal.chartLabel': 'Time chart, {week}',
-  'cal.chartHelp': 'Each row is a day, the dots show when you logged something. Tap a day.',
+  'cal.chartHelp': 'Each column is a day, the top is morning. The dots show when you logged something. Tap a day.',
   'cal.chartEmpty': 'No entries for the chart this week.',
   'cal.dayLabel': 'Selected day: {title}',
   'cal.selectedDay': 'Selected day',

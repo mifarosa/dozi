@@ -134,7 +134,7 @@ export default {
   'cal.week': 'Hafta',
   'cal.chartTitle': 'Saat çizelgesi',
   'cal.chartLabel': 'Saat çizelgesi, {week}',
-  'cal.chartHelp': 'Her satır bir gün, noktalar o gün kaçta kaydettiğini gösterir. Bir güne dokun.',
+  'cal.chartHelp': 'Her sütun bir gün, yukarısı sabah. Noktalar o gün kaçta kaydettiğini gösterir. Bir güne dokun.',
   'cal.chartEmpty': 'Bu hafta çizelge için kayıt yok.',
   'cal.dayLabel': 'Seçili gün: {title}',
   'cal.selectedDay': 'Seçili gün',

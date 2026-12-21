@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  minuteOfDay, dayFraction, monthRows, lastDaysRows, hasMarks,
+  minuteOfDay, dayFraction, monthRows, lastDaysRows, hasMarks, timeAxis, slotOf, lineSeries,
 } from '../js/timeline.js';
 import { buildEntries } from '../js/history.js';
 
@@ -78,4 +78,49 @@ test('assignLanes: a mark reuses the first lane that has room, not just the last
 
 test('assignLanes with no marks still has one lane', () => {
   assert.deepEqual(assignLanes([], 80), { items: [], lanes: 1 });
+});
+
+const row = (key, mins, planned = []) => ({ key, planned, items: mins.map((m) => ({ minutes: m, kind: 'med', name: 'x', t: 0 })) });
+
+test('timeAxis zooms to the used hours, at least six hours tall, whole hours', () => {
+  const a = timeAxis([row('a', [485, 1230], [480, 1200])]); // 08:05 and 20:30, planned 08:00 / 20:00
+  assert.deepEqual(a, { from: 360, to: 1320, step: 120 }); // 06:00-22:00, labels every second hour
+  const b = timeAxis([row('a', [485, 500])]); // only the morning: padded to six hours
+  assert.equal(b.to - b.from, 360);
+  assert.ok(b.from <= 485 - 45 && b.to >= 500 + 45);
+  assert.deepEqual(timeAxis([row('a', [])]), { from: 360, to: 1320, step: 180 }, 'nothing taken: a sensible default');
+  const c = timeAxis([row('a', [10, 1430])]);
+  assert.equal(c.from, 0);
+  assert.equal(c.to, 1440);
+});
+
+test('slotOf cuts the taken times into morning/evening groups', () => {
+  const rows = [row('a', [485, 1230]), row('b', [500, 1215]), row('c', [490])];
+  const s = slotOf(rows);
+  assert.equal(s.count, 2);
+  assert.equal(s.of(485), 0);
+  assert.equal(s.of(1230), 1);
+  assert.equal(slotOf([row('a', [480, 540])]).count, 1, 'an hour apart is still one dose');
+});
+
+test('lineSeries: a run per dose slot, a missed day breaks the line, extras are points only', () => {
+  const rows = [
+    row('d1', [480, 1200]),
+    row('d2', [490, 1210]),
+    row('d3', [1205]), // the morning dose was missed
+    row('d4', [485, 500, 1200]), // two doses in the morning slot
+  ];
+  const { runs, extra } = lineSeries(rows);
+  const asCols = runs.map((r) => r.map((p) => p.col));
+  assert.deepEqual(asCols, [[0, 1], [3], [0, 1, 2, 3]]);
+  assert.equal(extra.length, 1);
+  assert.equal(extra[0].col, 3);
+  assert.equal(extra[0].item.minutes, 500);
+});
+
+test('more than four dose slots: no lines, every entry is a point', () => {
+  const rows = [row('a', [360, 540, 720, 900, 1080, 1260])];
+  const { runs, extra } = lineSeries(rows);
+  assert.equal(runs.length, 0);
+  assert.equal(extra.length, 6);
 });

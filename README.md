@@ -10,7 +10,7 @@
 - Hatırlatma saatleri (ilaç başına en fazla 6): saat geçtiği halde doz alınmadıysa bildirim ve ana ekranda uyarı
 - Unutulan doz: geçmiş bir güne ilaç ekleme (ilaç ekranından, takvimde seçili günden ya da `+` ile)
 - Kutu bitince yeni kutuya geçme: kutu dün (ya da daha önce) bittiyse uygulama "bugün içtin mi?" diye sorar, evet derse yeni kutuyu açıp bugünkü dozu da kaydeder. Eski kutuların alışları geçmişte kalır
-- Saat çizelgesi: her satır bir gün, noktalar o gün kaçta ne aldığını gösterir (takvimde ay, ilaç ekranında son 14 gün ve hatırlatma saatleri)
+- Saat çizelgesi (çizgi grafik): her sütun bir gün, yukarısı sabah; noktalar o gün kaçta ne aldığını gösterir. İlaç ekranında son 14 gün: aynı doz saatindeki alımlar çizgiyle birleşir, kaçırılan gün çizgide boşluk olur, hatırlatma saati kesikli çizgi ve soluk bant (±1 saat) olarak görünür. Takvimde seçili hafta, ilaç ve içecekler aynı eksende
 - Takvim: ay görünümü; altında yalnızca bir hafta (Pazartesi'den itibaren) listelenir, oklarla önceki haftalara gidilir. Bir güne dokununca o gün ayrı bir "Seçili gün" kartında saatleriyle görünür; kayıt silinebilir, o güne doz eklenebilir
 - Ek kayıtlar: sağ üstteki + tuşu "Düzenli ilaç" ya da "Günlük kayıt" seçtirir; vitamin, takviye, bitki çayı gibi şeyler hazır ve son kullanılan önerilerle, istenirse geçmiş bir güne kaydedilir
 - Dil: Türkçe ve İngilizce. "Sistem" telefonun diline uyar (Türkçe telefon Türkçe, diğerleri İngilizce). Sunucu bildirimleri de cihazın diliyle gelir
@@ -67,7 +67,7 @@ Derleme yok; `js/` altındaki dosyalar tarayıcıda ES modülü olarak çalış�
 | `server/` | Evdeki cihazda çalışan bildirim servisi (kendi `README.md`'si var) |
 | `js/store.js`, `js/reminders.js`, `js/history.js`, `js/dates.js`, `js/html.js` | Saf mantık ve yardımcılar (testlenir) |
 | `js/boxes.js`, `js/timeline.js`, `js/week.js` | Kutu geçişi ve unutulan doz mantığı; çizelge verisi; ekrandaki hafta (testlenir) |
-| `js/views/timeChart.js` | Saat çizelgesi çizimi (şekil + renk, erişilebilir satırlar) |
+| `js/views/timeChart.js` | Saat çizelgesi çizimi (şekil + renk, erişilebilir sütunlar); eksen ve çizgi serileri `js/timeline.js` içinde |
 
 ## Test
 ```sh
