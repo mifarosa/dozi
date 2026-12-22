@@ -17,24 +17,31 @@ function firstIntakeMin(m, from, to) {
   return d.getHours() * 60 + d.getMinutes();
 }
 
-// The question to ask now about one medicine, or null.
+// The question for one DAY about one medicine (the day containing `day`), or null. Whether the time has already
+// come is not looked at: the phone app uses this to plan the question ahead.
 //   { time: 'HH:MM' }   the moment to ask: the earlier of the last two days' first intakes, kept within
 //                        08:00-22:00. Asking at the earlier one means the question comes before the dose.
 // Nothing is asked when the medicine already has reminder times (it is followed with notifications anyway),
-// is on the shelf or used up, was taken today (before the ask time too), was already answered "not today"
-// (`learnNo`), or missed a day: the streak has to be the last two days.
-export function learnedAsk(m, now = new Date()) {
+// is on the shelf or used up, was taken that day, was already answered "not today" (`learnNo`), or missed a
+// day: the streak has to be the two days before.
+export function learnedAskFor(m, day) {
   if (!m || m.shelved || remainingQ(m) <= 0) return null;
   if ((m.times || []).length) return null; // already reminded every day: no need to ask
-  const today = startOfDay(now).getTime();
-  if (m.learnNo === dayKey(now)) return null;
-  if (m.log.some((e) => e.q > 0 && e.t >= today)) return null;
-  const d1 = startOfDay(addDays(now, -1)).getTime();
-  const d2 = startOfDay(addDays(now, -2)).getTime();
-  const a = firstIntakeMin(m, d1, today);
+  const start = startOfDay(day).getTime();
+  if (m.learnNo === dayKey(day)) return null;
+  if (m.log.some((e) => e.q > 0 && e.t >= start && e.t < start + 86400000)) return null;
+  const d1 = startOfDay(addDays(day, -1)).getTime();
+  const d2 = startOfDay(addDays(day, -2)).getTime();
+  const a = firstIntakeMin(m, d1, start);
   const b = firstIntakeMin(m, d2, d1);
   if (a === null || b === null) return null;
-  const ask = Math.min(ASK_UNTIL, Math.max(ASK_FROM, Math.min(a, b)));
-  if (now.getHours() * 60 + now.getMinutes() < ask) return null;
-  return { time: minToHhmm(ask) };
+  return { time: minToHhmm(Math.min(ASK_UNTIL, Math.max(ASK_FROM, Math.min(a, b)))) };
+}
+
+// The question to ask now about one medicine, or null: the question of today, once its time has come.
+export function learnedAsk(m, now = new Date()) {
+  const ask = learnedAskFor(m, now);
+  if (!ask) return null;
+  const min = Number(ask.time.slice(0, 2)) * 60 + Number(ask.time.slice(3, 5));
+  return now.getHours() * 60 + now.getMinutes() < min ? null : ask;
 }

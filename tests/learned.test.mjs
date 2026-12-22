@@ -57,3 +57,12 @@ test('a shelved medicine or an empty box is never asked about', () => {
   assert.equal(learnedAsk(med(log, { shelved: true }), at(0, 12)), null);
   assert.equal(learnedAsk(med(log, { startQ: 40 }), at(0, 12)), null);
 });
+
+import { learnedAskFor } from '../js/learned.js';
+
+test('learnedAskFor: tomorrow\'s question is known once today\'s dose is logged', () => {
+  const m = med([take(-1, 9, 30), take(0, 9, 10)]);
+  assert.deepEqual(learnedAskFor(m, at(1, 0)), { time: '09:10' });
+  assert.equal(learnedAskFor(m, at(2, 0)), null, 'the day after tomorrow needs tomorrow\'s dose');
+  assert.equal(learnedAskFor(med([take(-1, 9)]), at(1, 0)), null, 'today was missed');
+});

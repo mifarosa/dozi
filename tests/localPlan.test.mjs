@@ -79,3 +79,21 @@ test('repeats never push the reminders out of the limit', () => {
   const mainsKept = slots.filter((s) => s.repeat === 0).length;
   assert.equal(mainsKept, plan([med('a', 'x', { times }), med('b', 'y', { times })], NOW, { nag: false }).length, 'every reminder is still there');
 });
+
+test('the "taken two days in a row" question is planned for today and tomorrow, for medicines without reminder times', () => {
+  const m = med('a', 'Vitamin D', { times: [], log: [{ t: at(-2, 14), q: 4 }, { t: at(-1, 14, 30), q: 4 }] });
+  const slots = plan([m], NOW);
+  const asks = slots.filter((s) => s.kind === 'ask');
+  assert.equal(asks.length, 1, 'today: 14:00 is still to come; tomorrow needs today\'s dose');
+  assert.equal(asks[0].time, '14:00');
+  assert.equal(asks[0].items[0].kind, 'ask');
+  // taking today's dose cancels today's question and plans tomorrow's
+  const taken = med('a', 'Vitamin D', { times: [], log: [...m.log, { t: at(0, 9, 45), q: 4 }] });
+  const next = plan([taken], NOW).filter((s) => s.kind === 'ask');
+  assert.deepEqual(next.map((s) => `${s.at.getDate()} ${s.time}`), ['23 09:45']);
+});
+
+test('no question for a medicine that already has reminder times', () => {
+  const m = med('a', 'x', { times: ['08:00'], log: [{ t: at(-2, 14), q: 4 }, { t: at(-1, 14), q: 4 }] });
+  assert.ok(!plan([m], NOW).some((s) => s.kind === 'ask'));
+});

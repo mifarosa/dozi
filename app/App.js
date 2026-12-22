@@ -22,6 +22,7 @@ import {
   Chooser, Backfill, ExtraForm, NewBox,
 } from './src/Sheets';
 import { reschedule } from './src/notify';
+import { startCloud } from './src/cloud';
 
 function useRefresh() {
   const [, setV] = useState(0);
@@ -49,6 +50,9 @@ function Shell({ prefs, setPrefs }) {
     const sub = AppState.addEventListener('change', (st) => { if (st === 'active') go(); });
     return () => sub.remove();
   }, []);
+
+  // The account and the cloud copy: listens for who is signed in and keeps both sides the same.
+  useEffect(() => { startCloud(); }, []);
 
   // The hourly repeats are planned (or dropped) as soon as the setting changes.
   useEffect(() => { reschedule().catch(() => {}); }, [prefs.nag]);

@@ -11,12 +11,19 @@ import { THEMES, ACCENTS, LANGUAGES } from '../../../js/prefs.js';
 import { Btn, Section, useStyles, useTheme } from '../ui';
 import { permissionState, askPermission, reschedule } from '../notify';
 import { setShelved, confirmAction } from '../actions';
+import {
+  availableProviders, cloudStatus, onCloudChange, signIn, signOut, deleteAccount,
+} from '../cloud';
 
 export function Settings({ prefs, setPrefs, open }) {
   const s = useStyles();
   const c = useTheme();
   const [perm, setPerm] = useState(null);
   useEffect(() => { permissionState().then(setPerm).catch(() => setPerm({ granted: false, canAskAgain: true })); }, []);
+  const [cloud, setCloud] = useState(cloudStatus());
+  const [signIns, setSignIns] = useState([]);
+  useEffect(() => onCloudChange(() => setCloud({ ...cloudStatus() })), []);
+  useEffect(() => { availableProviders().then(setSignIns).catch(() => setSignIns([])); }, []);
   const shelved = state.meds.filter((m) => m.shelved);
 
   const choose = (patch) => setPrefs({ ...prefs, ...patch });
@@ -50,8 +57,38 @@ export function Settings({ prefs, setPrefs, open }) {
     Alert.alert('', t('app.importOk'));
   }
 
+  async function doSignIn(id) {
+    try { await signIn(id); } catch { Alert.alert('', t('app.signInFailed')); }
+  }
+  async function doDelete() {
+    if (!(await confirmAction(t('app.deleteAccountConfirm')))) return;
+    try { await deleteAccount(); Alert.alert('', t('app.deleteAccountDone')); } catch { Alert.alert('', t('app.signInFailed')); }
+  }
+
   return (
     <View>
+      <Section>
+        <Text style={s.h2}>{t('app.account')}</Text>
+        {cloud.user ? (
+          <View>
+            <Text style={[s.text, { marginTop: 8 }]}>{`☁ ${cloud.user.email || t('cloud.signedIn')} · ${t(cloud.status || 'cloud.backingUp')}`}</Text>
+            <View style={[s.wrap, { marginTop: 12 }]}>
+              <Btn small kind="ghost" title={t('cloud.signOut')} onPress={() => signOut().catch(() => {})} />
+              <Btn small kind="danger" title={t('app.deleteAccount')} onPress={doDelete} />
+            </View>
+          </View>
+        ) : (
+          <View>
+            <Text style={s.sub}>{signIns.length ? t('app.accountNote') : t('app.signInNone')}</Text>
+            <View style={[s.wrap, { marginTop: 12 }]}>
+              {signIns.includes('apple') && <Btn small title={t('app.signInApple')} onPress={() => doSignIn('apple')} />}
+              {signIns.includes('google') && <Btn small title={t('app.signInGoogle')} onPress={() => doSignIn('google')} />}
+            </View>
+            {!!cloud.status && <Text style={[s.sub, { marginTop: 8 }]}>{t(cloud.status)}</Text>}
+          </View>
+        )}
+      </Section>
+
       <Section>
         <Text style={s.h2}>{t('settings.look')}</Text>
         <Text style={s.label}>{t('settings.theme')}</Text>
