@@ -33,9 +33,10 @@ function appleProvider(AppleAuthentication, Crypto) {
 
 function googleProvider(GoogleSignin, cancelCode) {
   return {
-    async available() { return Boolean(GOOGLE_WEB_CLIENT_ID); },
+    // iPhone: the iOS client id is enough; Android also needs the web client id of the Firebase project.
+    async available() { return Platform.OS === 'ios' ? Boolean(GOOGLE_IOS_CLIENT_ID || GOOGLE_WEB_CLIENT_ID) : Boolean(GOOGLE_WEB_CLIENT_ID); },
     async getCredential(authApi) {
-      GoogleSignin.configure({ webClientId: GOOGLE_WEB_CLIENT_ID, iosClientId: GOOGLE_IOS_CLIENT_ID || undefined });
+      GoogleSignin.configure({ webClientId: GOOGLE_WEB_CLIENT_ID || undefined, iosClientId: GOOGLE_IOS_CLIENT_ID || undefined });
       let response;
       try {
         response = await GoogleSignin.signIn();
