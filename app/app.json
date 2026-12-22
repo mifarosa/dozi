@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "Dozi",
+    "slug": "dozi",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.mifarosa.dozi",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleLocalizations": [
+          "en",
+          "tr"
+        ]
+      }
+    },
+    "android": {
+      "package": "com.mifarosa.dozi",
+      "adaptiveIcon": {
+        "backgroundColor": "#0f766e",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      }
+    },
+    "scheme": "dozi",
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#f4f8f7",
+          "dark": {
+            "backgroundColor": "#0d1716"
+          }
+        }
+      ],
+      "expo-notifications",
+      "expo-localization"
+    ],
+    "web": {
+      "bundler": "metro"
+    },
+    "icon": "./assets/icon.png"
+  }
+}
