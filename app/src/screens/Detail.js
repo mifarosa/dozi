@@ -9,6 +9,10 @@ import { t, pillsText, pillUnit } from '../../../js/i18n.js';
 import { dayComplete, resolveTakeTime } from '../../../js/reminders.js';
 import { formatTime, dateFmt } from '../../../js/dates.js';
 import { runOutDate } from '../../../js/runout.js';
+import { buildEntries } from '../../../js/history.js';
+import { lastDaysRows, hasMarks } from '../../../js/timeline.js';
+import { dayKey } from '../../../js/dates.js';
+import { TimeChart } from '../TimeChart';
 import { Btn, Section, useStyles, useTheme } from '../ui';
 import {
   take, undo, removeIntake, deleteMed, setShelved,
@@ -62,7 +66,7 @@ function Blisters({ m }) {
   return <View>{blisters}</View>;
 }
 
-export function Detail({ m, edit, newBox, back }) {
+export function Detail({ m, edit, newBox, back, backfill }) {
   const s = useStyles();
   const c = useTheme();
   const [time, setTime] = useState('');
@@ -73,6 +77,7 @@ export function Detail({ m, edit, newBox, back }) {
   const today = m.log.filter((e) => e.t >= new Date().setHours(0, 0, 0, 0)).sort((a, b) => a.t - b.t);
   const at = () => resolveTakeTime(/^\d{2}:\d{2}$/.test(time) ? time : '');
   const done = dayComplete(m);
+  const chartRows = lastDaysRows(buildEntries([m], []), 14, new Date(), m.times);
 
   return (
     <View>
@@ -125,6 +130,7 @@ export function Detail({ m, edit, newBox, back }) {
           ))}
           <Btn small kind="ghost" disabled={!m.log.length} title={t('detail.undo')} onPress={() => undo(m)} />
         </View>
+        <View style={{ marginTop: 8 }}><Btn small kind="ghost" title={t('detail.backfill')} onPress={() => backfill(m.id)} /></View>
         {today.map((e) => (
           <View key={e.t} style={[s.between, { marginTop: 8 }]}>
             <Text style={s.sub}>{`${formatTime(e.t)} · ${pillsText(e.q)}`}</Text>
@@ -134,6 +140,13 @@ export function Detail({ m, edit, newBox, back }) {
       </Section>
 
       <Section><Blisters m={m} /></Section>
+
+      {chartRows && hasMarks(chartRows) && (
+        <Section>
+          <Text style={s.h2}>{t('detail.chartTitle')}</Text>
+          <View style={{ marginTop: 8 }}><TimeChart rows={chartRows} todayKey={dayKey(new Date())} lines /></View>
+        </Section>
+      )}
 
       <View style={[s.wrap, { marginTop: 4 }]}>
         <Btn small kind="ghost" title={t('detail.edit')} onPress={() => edit(m.id)} />

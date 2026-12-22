@@ -17,6 +17,10 @@ import { Meds } from './src/screens/Meds';
 import { Detail } from './src/screens/Detail';
 import { MedForm } from './src/screens/MedForm';
 import { Settings } from './src/screens/Settings';
+import { Calendar } from './src/screens/Calendar';
+import {
+  Chooser, Backfill, ExtraForm, NewBox,
+} from './src/Sheets';
 import { reschedule } from './src/notify';
 
 function useRefresh() {
@@ -34,6 +38,7 @@ function Shell({ prefs, setPrefs }) {
   const [tab, setTab] = useState('meds');
   const [openId, setOpenId] = useState(null);
   const [form, setForm] = useState(null); // { id } | { id: null }
+  const [sheet, setSheet] = useState(null); // { kind: 'choose' | 'backfill' | 'extra' | 'newbox', ... }
   useRefresh();
 
   // Reminders are planned again after every change and whenever the app comes to the front.
@@ -46,28 +51,40 @@ function Shell({ prefs, setPrefs }) {
   }, []);
 
   const m = openId ? state.meds.find((x) => x.id === openId) : null;
-  const goTab = useCallback((next) => { setTab(next); setOpenId(null); }, []);
+  const goTab = useCallback((next) => { setTab(next); state.view = next === 'meds' ? 'meds' : next; setOpenId(null); }, []);
 
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
       <View style={[s.between, { paddingHorizontal: 16, paddingVertical: 10 }]}>
         {m ? <Btn small kind="ghost" title="←" onPress={() => setOpenId(null)} /> : <Text style={[s.h2, { fontSize: 26 }]}>Dozi</Text>}
-        {!m && tab === 'meds' && <Btn small title="+" onPress={() => setForm({ id: null })} />}
+        {!m && tab !== 'settings' && <Btn small title="+" onPress={() => setSheet({ kind: 'choose' })} />}
       </View>
       <ScrollView contentContainerStyle={s.pad}>
         {tab === 'meds' && (m
-          ? <Detail m={m} edit={(id) => setForm({ id })} newBox={() => {}} back={() => setOpenId(null)} />
-          : <Meds open={setOpenId} openNewBox={() => {}} />)}
+          ? <Detail m={m} edit={(id) => setForm({ id })} newBox={(id) => setSheet({ kind: 'newbox', id })} backfill={(id) => setSheet({ kind: 'backfill', medId: id })} back={() => setOpenId(null)} />
+          : <Meds open={setOpenId} openNewBox={(id) => setSheet({ kind: 'newbox', id })} />)}
+        {tab === 'calendar' && <Calendar openBackfill={(date) => setSheet({ kind: 'backfill', date })} />}
         {tab === 'settings' && <Settings prefs={prefs} setPrefs={setPrefs} open={(id) => { setTab('meds'); setOpenId(id); }} />}
       </ScrollView>
       <View style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: c.line, backgroundColor: c.card }}>
-        {[['meds', 'nav.meds'], ['settings', 'nav.settings']].map(([id, key]) => (
+        {[['meds', 'nav.meds'], ['calendar', 'nav.calendar'], ['settings', 'nav.settings']].map(([id, key]) => (
           <Pressable key={id} onPress={() => goTab(id)} style={{ flex: 1, paddingVertical: 14, alignItems: 'center' }}>
             <Text style={{ fontWeight: tab === id ? '700' : '400', color: tab === id ? c.brand : c.muted }}>{t(key)}</Text>
           </Pressable>
         ))}
       </View>
       {form && <MedForm id={form.id} onClose={() => setForm(null)} />}
+      {sheet?.kind === 'choose' && (
+        <Chooser
+          onClose={() => setSheet(null)}
+          onChoose={(id) => {
+            if (id === 'med') { setSheet(null); setForm({ id: null }); } else setSheet({ kind: id });
+          }}
+        />
+      )}
+      {sheet?.kind === 'backfill' && <Backfill medId={sheet.medId} date={sheet.date} onClose={() => setSheet(null)} />}
+      {sheet?.kind === 'extra' && <ExtraForm onClose={() => setSheet(null)} />}
+      {sheet?.kind === 'newbox' && <NewBox id={sheet.id} onClose={() => setSheet(null)} />}
     </SafeAreaView>
   );
 }

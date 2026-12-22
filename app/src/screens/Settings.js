@@ -1,12 +1,16 @@
 // Look, language, reminders and the data. No account and no server: reminders are the phone's own notifications.
 import { useEffect, useState } from 'react';
-import { Linking, Text, View } from 'react-native';
-import { state } from '../../../js/state.js';
+import { Alert, Linking, Text, View } from 'react-native';
+import { File, Paths } from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
+import * as DocumentPicker from 'expo-document-picker';
+import { state, commit } from '../../../js/state.js';
+import { normalizeMed } from '../../../js/store.js';
 import { t } from '../../../js/i18n.js';
 import { THEMES, ACCENTS, LANGUAGES } from '../../../js/prefs.js';
 import { Btn, Section, useStyles, useTheme } from '../ui';
 import { permissionState, askPermission, reschedule } from '../notify';
-import { setShelved } from '../actions';
+import { setShelved, confirmAction } from '../actions';
 
 export function Settings({ prefs, setPrefs, open }) {
   const s = useStyles();
@@ -21,6 +25,29 @@ export function Settings({ prefs, setPrefs, open }) {
     const ok = await askPermission();
     setPerm({ granted: ok, canAskAgain: ok });
     if (ok) reschedule();
+  }
+
+  // The same file the web app downloads, so a backup moves in either direction.
+  async function exportData() {
+    const data = { app: 'dozi', exportedAt: new Date().toISOString(), meds: state.meds, extras: state.extras };
+    const file = new File(Paths.cache, `dozi-yedek-${new Date().toISOString().slice(0, 10)}.json`);
+    file.create({ overwrite: true });
+    file.write(JSON.stringify(data, null, 2));
+    if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(file.uri, { mimeType: 'application/json' });
+  }
+  async function importData() {
+    const res = await DocumentPicker.getDocumentAsync({ type: ['application/json', 'text/plain'], copyToCacheDirectory: true });
+    if (res.canceled || !res.assets?.length) return;
+    let data;
+    try {
+      data = JSON.parse(await new File(res.assets[0].uri).text());
+    } catch { data = null; }
+    if (!data || !Array.isArray(data.meds)) { Alert.alert('', t('app.importBad')); return; }
+    if (!(await confirmAction(t('app.importConfirm')))) return;
+    state.meds = data.meds.filter((m) => m && typeof m.name === 'string').map(normalizeMed);
+    state.extras = Array.isArray(data.extras) ? data.extras.filter((x) => x && typeof x.name === 'string') : [];
+    commit();
+    Alert.alert('', t('app.importOk'));
   }
 
   return (
@@ -64,6 +91,15 @@ export function Settings({ prefs, setPrefs, open }) {
             <Btn small kind="ghost" title={t('detail.unshelve')} onPress={() => setShelved(m.id, false)} />
           </View>
         ))}
+      </Section>
+
+      <Section>
+        <Text style={s.h2}>{t('settings.data')}</Text>
+        <Text style={s.sub}>{t('settings.dataNote')}</Text>
+        <View style={[s.wrap, { marginTop: 12 }]}>
+          <Btn small kind="ghost" title={t('app.export')} onPress={exportData} />
+          <Btn small kind="ghost" title={t('app.import')} onPress={importData} />
+        </View>
       </Section>
 
       <Text style={[s.sub, { textAlign: 'center', marginTop: 8 }]}>{t('app.disclaimer')}</Text>

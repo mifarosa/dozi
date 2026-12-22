@@ -40,6 +40,12 @@ export async function removeIntake(medId, at) {
   }
 }
 
+export async function removeExtra(id) {
+  if (!(await confirmAction(t('confirm.removeExtra')))) return;
+  state.extras = state.extras.filter((x) => x.id !== id);
+  commit();
+}
+
 export async function deleteMed(m) {
   if (!(await confirmAction(t('confirm.deleteMed', { name: m.name })))) return false;
   state.meds = state.meds.filter((x) => x.id !== m.id);
