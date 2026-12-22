@@ -1,6 +1,6 @@
 // Look, language, reminders and the data. No account and no server: reminders are the phone's own notifications.
 import { useEffect, useState } from 'react';
-import { Alert, Linking, Text, View } from 'react-native';
+import { Alert, Linking, Switch, Text, View } from 'react-native';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
@@ -73,6 +73,13 @@ export function Settings({ prefs, setPrefs, open }) {
       <Section>
         <Text style={s.h2}>{t('settings.notifications')}</Text>
         <Text style={s.sub}>{t('app.notifNote')}</Text>
+        <View style={[s.between, { marginTop: 14 }]}>
+          <View style={{ flex: 1, paddingRight: 12 }}>
+            <Text style={s.text}>{t('settings.nag')}</Text>
+            <Text style={s.sub}>{t('settings.nagNote')}</Text>
+          </View>
+          <Switch value={prefs.nag} onValueChange={(nag) => { choose({ nag }); }} trackColor={{ true: c.brand }} />
+        </View>
         {perm && (
           <View style={{ marginTop: 12 }}>
             {perm.granted

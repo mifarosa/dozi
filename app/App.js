@@ -50,6 +50,9 @@ function Shell({ prefs, setPrefs }) {
     return () => sub.remove();
   }, []);
 
+  // The hourly repeats are planned (or dropped) as soon as the setting changes.
+  useEffect(() => { reschedule().catch(() => {}); }, [prefs.nag]);
+
   const m = openId ? state.meds.find((x) => x.id === openId) : null;
   const goTab = useCallback((next) => { setTab(next); state.view = next === 'meds' ? 'meds' : next; setOpenId(null); }, []);
 

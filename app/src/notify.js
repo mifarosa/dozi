@@ -7,6 +7,7 @@ import { state } from '../../js/state.js';
 import { getLang } from '../../js/lang.js';
 import { groupReminders, groupMessage } from '../../js/notifyText.js';
 import { plan } from '../../js/localPlan.js';
+import { loadPrefs } from '../../js/prefs.js';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -32,7 +33,7 @@ export async function reschedule() {
   await Notifications.cancelAllScheduledNotificationsAsync();
   if (!granted) return 0;
   const lang = getLang();
-  const slots = plan(state.meds);
+  const slots = plan(state.meds, new Date(), { nag: loadPrefs().nag });
   for (const slot of slots) {
     const [group] = groupReminders(slot.items);
     const { title, body } = groupMessage(lang, group);

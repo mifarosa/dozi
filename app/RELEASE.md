@@ -2,7 +2,7 @@
 
 Dozi'nin telefon uygulaması (Expo / React Native) bu klasörde. Mantık (ilaç verisi, hatırlatma kuralları,
 çeviriler) web uygulamasıyla ortaktır: `../js` olduğu gibi pakete girer (`metro.config.js`). Ekranlar
-React Native ile yazılı. Reklam, hesap ve sunucu yoktur; hatırlatmalar telefonun kendi bildirimleridir.
+React Native ile yazılı. Reklam, hesap ve sunucu yoktur; hatırlatmalar telefonun kendi bildirimleridir (alınmayan doz için saat başı tekrar da dahil, Ayarlar'dan kapatılır).
 
 ```bash
 cd app

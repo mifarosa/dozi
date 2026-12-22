@@ -41,3 +41,41 @@ test('at most 60 notifications are planned, soonest first', () => {
   assert.equal(slots.length, 60);
   for (let i = 1; i < slots.length; i++) assert.ok(slots[i - 1].at <= slots[i].at);
 });
+
+const keysR = (slots) => slots.map((s) => `${s.at.getDate()} ${String(s.at.getHours()).padStart(2, '0')}:${String(s.at.getMinutes()).padStart(2, '0')} r${s.repeat}`);
+
+test('nag: a reminder that has passed untaken repeats every hour until 22:00 (today and tomorrow only)', () => {
+  const slots = plan([med('a', 'Vitamin D')], NOW, { nag: true }); // 08:00 reminder, now 10:00, nothing taken
+  const today = keysR(slots).filter((k) => k.startsWith('22 '));
+  assert.deepEqual(today, ['22 11:00 r3', '22 12:00 r4', '22 13:00 r5', '22 14:00 r6', '22 15:00 r7', '22 16:00 r8', '22 17:00 r9', '22 18:00 r10', '22 19:00 r11', '22 20:00 r12', '22 21:00 r13', '22 22:00 r14']);
+  const tomorrow = keysR(slots).filter((k) => k.startsWith('23 '));
+  assert.equal(tomorrow[0], '23 08:00 r0');
+  assert.equal(tomorrow[1], '23 09:00 r1');
+  assert.equal(tomorrow.length, 15, 'the reminder and 14 repeats, up to 22:00');
+  assert.ok(!keysR(slots).some((k) => k.startsWith('24 ') && /r[1-9]/.test(k)), 'no repeats after tomorrow');
+});
+
+test('nag off: no repeats at all', () => {
+  assert.ok(plan([med('a', 'Vitamin D')], NOW, { nag: false }).every((s) => s.repeat === 0));
+});
+
+test('nag: repeats stop at the next reminder time of the same medicine', () => {
+  const slots = plan([med('a', 'x', { times: ['08:00', '12:00'] })], new Date(2026, 11, 22, 7, 0), { nag: true });
+  const today = keysR(slots).filter((k) => k.startsWith('22 '));
+  assert.deepEqual(today.slice(0, 5), ['22 08:00 r0', '22 09:00 r1', '22 10:00 r2', '22 11:00 r3', '22 12:00 r0']);
+});
+
+test('nag: a dose taken today removes the repeats of the reminder it covers', () => {
+  const taken = med('a', 'Vitamin D', { log: [{ t: at(0, 9), q: 4 }] });
+  const slots = plan([taken], NOW, { nag: true });
+  assert.ok(!keysR(slots).some((k) => k.startsWith('22 ')), 'today is done: neither the reminder nor repeats');
+  assert.ok(keysR(slots).some((k) => k === '23 08:00 r0'));
+});
+
+test('repeats never push the reminders out of the limit', () => {
+  const times = ['06:00', '08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00', '22:00'];
+  const slots = plan([med('a', 'x', { times }), med('b', 'y', { times })], NOW, { nag: true });
+  assert.ok(slots.length <= 60);
+  const mainsKept = slots.filter((s) => s.repeat === 0).length;
+  assert.equal(mainsKept, plan([med('a', 'x', { times }), med('b', 'y', { times })], NOW, { nag: false }).length, 'every reminder is still there');
+});
