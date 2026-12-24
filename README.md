@@ -74,3 +74,9 @@ Derleme yok; `js/` altındaki dosyalar tarayıcıda ES modülü olarak çalış�
 npm test
 ```
 Saf mantık modülleri için bağımlılıksız Node testleri (`tests/`).
+
+## Telefon uygulaması (Expo)
+
+`app/` klasöründe iPhone ve Android için React Native uygulaması var (reklamsız, hesapsız, sunucusuz).
+Veri, hatırlatma kuralları ve çeviriler web uygulamasıyla ortaktır (`js/`); ekranlar React Native ile yazıldı,
+hatırlatmalar telefonun kendi bildirimleri. Yayın adımları: [`app/RELEASE.md`](app/RELEASE.md).
